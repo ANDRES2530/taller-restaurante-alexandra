@@ -8,7 +8,10 @@ let conexion=new Sequelize(
     {
         host:process.env.BD_SERVIDOR,   
         port:process.env.BD_PUERTO,     
-        dialect:process.env.DIALECTO    
+        dialect:process.env.DIALECTO,   
+        dialectOptions: {
+            allowPublicKeyRetrieval: true
+        }
     }
 )
 
