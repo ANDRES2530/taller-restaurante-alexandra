@@ -8,6 +8,7 @@ import Comidas from './pages/Comidas';
 import DetalleComida from './pages/DetalleComida';
 import CrearComida from './pages/CrearComida';
 import EditarComida from './pages/EditarComida';
+import './index.css';
 
 function App() {
   return ( 

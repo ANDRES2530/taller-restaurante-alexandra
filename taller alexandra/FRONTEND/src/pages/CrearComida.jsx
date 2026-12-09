@@ -1,122 +1,70 @@
-import { useState } from 'react';
-import { Container, Card, Row, Col, Form, Button, Alert, Image } from 'react-bootstrap';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-const CrearComida = () => {
-  const [nombre, setNombre] = useState('');
-  const [descripcion, setDescripcion] = useState('');
-  const [precio, setPrecio] = useState('');
-  const [categoria, setCategoria] = useState('');
-  const [imagen, setImagen] = useState('');
-  const [disponible, setDisponible] = useState(true);
-  const [error, setError] = useState(null);
-  const navigate = useNavigate();
+function CrearComida() {
+    const [nombre, setNombre] = useState("");
+    const [descripcion, setDescripcion] = useState("");
+    const [precio, setPrecio] = useState("");
+    const [categoria, setCategoria] = useState("");
+    const [imagen, setImagen] = useState("");
+    const [disponible, setDisponible] = useState(true);
+    const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError(null);
-
-    try {
-      const token = localStorage.getItem('token');
-      const res = await fetch('http://localhost:3000/api/comidas', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          nombre,
-          descripcion,
-          precio: parseFloat(precio),
-          categoria,
-          imagen,
-          disponible
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.mensaje || 'Error al guardar la comida');
-        return;
-      }
-
-      navigate('/comidas');
-    } catch {
-      setError('Error de conexión con el servidor');
+    async function guardar() {
+        const token = localStorage.getItem("token");
+        let respuesta = await fetch("http://localhost:3000/api/comidas", {
+            method: "POST",
+            headers: {
+                "content-type": "application/json",
+                Authorization: "Bearer " + token
+            },
+            body: JSON.stringify({
+                nombre: nombre,
+                descripcion: descripcion,
+                precio: parseFloat(precio),
+                categoria: categoria,
+                imagen: imagen,
+                disponible: disponible
+            })
+        });
+        let datos = await respuesta.json();
+        alert(datos.mensaje || "Comida guardada");
+        if (respuesta.ok) {
+            navigate("/comidas");
+        }
     }
-  };
 
-  return (
-    <Container>
-      <Row className="justify-content-center">
-        <Col lg={9}>
-          <Card className="shadow border-0 rounded-3 p-4">
-            <h3 className="fw-bold mb-4">Registrar Nueva Comida</h3>
-            {error && <Alert variant="danger">{error}</Alert>}
+    function cancelar() {
+        navigate("/comidas");
+    }
 
-            <Form onSubmit={handleSubmit}>
-              <Row className="g-4">
-                <Col md={7}>
-                  <Form.Group className="mb-3">
-                    <Form.Label className="fw-semibold">Nombre</Form.Label>
-                    <Form.Control type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
-                  </Form.Group>
-
-                  <Form.Group className="mb-3">
-                    <Form.Label className="fw-semibold">Descripción</Form.Label>
-                    <Form.Control as="textarea" rows={2} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
-                  </Form.Group>
-
-                  <Row>
-                    <Col md={6}>
-                      <Form.Group className="mb-3">
-                        <Form.Label className="fw-semibold">Precio</Form.Label>
-                        <Form.Control type="number" step="0.01" value={precio} onChange={(e) => setPrecio(e.target.value)} required />
-                      </Form.Group>
-                    </Col>
-                    <Col md={6}>
-                      <Form.Group className="mb-3">
-                        <Form.Label className="fw-semibold">Categoría</Form.Label>
-                        <Form.Control type="text" placeholder="Almuerzo, Bebida..." value={categoria} onChange={(e) => setCategoria(e.target.value)} />
-                      </Form.Group>
-                    </Col>
-                  </Row>
-
-                  <Form.Group className="mb-3">
-                    <Form.Label className="fw-semibold">URL de la imagen</Form.Label>
-                    <Form.Control type="text" value={imagen} onChange={(e) => setImagen(e.target.value)} />
-                  </Form.Group>
-
-                  <Form.Check
-                    type="checkbox"
-                    label="Disponible"
-                    checked={disponible}
-                    onChange={(e) => setDisponible(e.target.checked)}
-                  />
-                </Col>
-
-                <Col md={5} className="d-flex flex-column justify-content-center">
-                  <p className="fw-semibold text-muted small mb-2">Vista previa de la imagen:</p>
-                  <div className="border rounded-3 bg-light p-3 text-center">
-                    {imagen ? (
-                      <Image src={imagen} alt="Vista previa" fluid rounded />
-                    ) : (
-                      <span className="text-muted">Pega una URL para previsualizar</span>
-                    )}
-                  </div>
-                </Col>
-              </Row>
-
-              <div className="d-flex gap-2 mt-4">
-                <Button type="submit" variant="danger" className="fw-semibold">Guardar Comida</Button>
-                <Button as={Link} to="/comidas" variant="secondary">Cancelar</Button>
-              </div>
-            </Form>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
-  );
-};
-
+    return (
+        <div>
+            <h1>Registrar Nueva Comida</h1>
+            <div>
+                <input placeholder="escribe nombre" onChange={(e) => setNombre(e.target.value)} />
+                <input placeholder="escribe descripción" onChange={(e) => setDescripcion(e.target.value)} />
+                <input type="number" step="0.01" placeholder="escribe precio" onChange={(e) => setPrecio(e.target.value)} />
+                <input placeholder="escribe categoría" onChange={(e) => setCategoria(e.target.value)} />
+                <input placeholder="escribe URL de la imagen" onChange={(e) => setImagen(e.target.value)} />
+                <label>
+                    <input
+                        type="checkbox"
+                        checked={disponible}
+                        onChange={(e) => setDisponible(e.target.checked)}
+                    />
+                    Disponible
+                </label>
+                <button onClick={guardar}>guardar</button>
+                <button onClick={cancelar}>cancelar</button>
+            </div>
+            {imagen && (
+                <div>
+                    <p>Vista previa:</p>
+                    <img src={imagen} alt="Vista previa" width="150" />
+                </div>
+            )}
+        </div>
+    );
+}
 export default CrearComida;
